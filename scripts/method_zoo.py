@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 from decimal import Decimal
+from itertools import takewhile
 from os.path import relpath
 from pathlib import Path
 import re
@@ -36,7 +37,10 @@ class Result:
 
 
 def _cells(line: str) -> list[str]:
-    return [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip()[1:-1])]
+    cells = re.split(r"(?<!\\)\|", line.strip())
+    start = 1 if cells[0] == "" else 0
+    end = -1 if cells[-1] == "" else len(cells)
+    return [cell.strip() for cell in cells[start:end]]
 
 
 def _results(card: str, path: Path) -> list[Result]:
@@ -44,15 +48,15 @@ def _results(card: str, path: Path) -> list[Result]:
     if len(headings) != 1:
         raise ValueError(f"{path}: expected one '## Results' section")
     section = re.split(r"^#{1,2}\s", card[headings[0].end():], maxsplit=1, flags=re.MULTILINE)[0]
-    table = [line.strip() for line in section.splitlines() if line.lstrip().startswith("|")]
-    if (len(table) < 2 or any(not line.endswith("|") for line in table)
-            or tuple(_cells(table[0])) != RESULT_COLUMNS
-            or len(_cells(table[1])) != len(RESULT_COLUMNS)
-            or not all(re.fullmatch(r":?-{3,}:?", field) for field in _cells(table[1]))):
+    lines = iter(line.strip() for line in section.splitlines())
+    header = next((line for line in lines if tuple(_cells(line)) == RESULT_COLUMNS), None)
+    separator = _cells(next(lines, "")) if header is not None else []
+    if (len(separator) != len(RESULT_COLUMNS)
+            or not all(re.fullmatch(r":?-{3,}:?", field) for field in separator)):
         raise ValueError(f"{path}: Results needs the table columns {', '.join(RESULT_COLUMNS)}")
 
     results = []
-    for line in table[2:]:
+    for line in takewhile(bool, lines):
         fields = _cells(line)
         if len(fields) != len(RESULT_COLUMNS):
             raise ValueError(f"{path}: incomplete Results row: {line}")
