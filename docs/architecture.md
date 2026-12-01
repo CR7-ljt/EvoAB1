@@ -108,7 +108,7 @@ methods that use them by default. Regenerate them with
 
 | Component | Purpose and availability | Channels | Requirements, tools and options | Built-in methods |
 | --- | --- | --- | --- | --- |
-| `native` (EvoAB built-in agent) | Model presets from evoab models. | `tools`, `code`, `action` | **Options** `model: str \| None`, `model_preset: str \| None`, `reasoning_effort: Optional[Literal['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']]` | [code](../evoab/methods/code/CARD.md), [tools](../evoab/methods/tools/CARD.md) |
+| `native` (EvoAB built-in agent) | Model presets from evoab models. | `tools`, `code`, `action` | **Options** `model: str \| None`, `model_preset: str \| None`, `reasoning_effort: Optional[Literal['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max']]` | [action](../evoab/methods/action/CARD.md), [code](../evoab/methods/code/CARD.md), [tools](../evoab/methods/tools/CARD.md) |
 
 ### Ways of acting
 

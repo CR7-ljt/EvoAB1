@@ -56,13 +56,11 @@ def catalog_entries() -> dict[ComponentKey, list[Variant]]:
 
 def recipe_components(recipe: Recipe) -> set[ComponentKey]:
     loop = "episodes" if recipe.loop.episodes.repeat > 1 else "single"
-    used: set[ComponentKey] = {("loop", loop)}
+    used: set[ComponentKey] = {("brain", "native"), ("loop", loop)}
     for role in recipe.roles.values():
         used.update(("act", channel) for channel in role.act)
         used.update(("capability", capability.id) for capability in role.capabilities)
         used.add(("context", "stateless_window" if role.stateless else "identity"))
-        if not role.stateless:
-            used.add(("brain", "native"))
         if role.action is not None:
             used.add(("action", role.action.representation))
     return used
